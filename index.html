@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Engineering — Practice Assignments (Semester 6) | Abdul Baseer Shaikh</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<!-- =========================================================================
+       PORTAL TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="portal-header">
+    <div class="container nav-inner">
+      <button type="button" class="brand" data-nav="overview" aria-label="Go to Portal Overview">
+        <span class="brand-mark">WE</span>
+        <span class="brand-text">
+          Practice Portal
+          <span>Semester 6 · BS SE 6A</span>
+        </span>
+      </button>
+
+      <nav class="portal-nav" id="portal-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-nav="overview">Overview</button>
+        <button type="button" class="nav-tab" data-nav="task1">Task 1: Hospital</button>
+        <button type="button" class="nav-tab" data-nav="task2">Task 2: Shopping</button>
+        <button type="button" class="nav-tab" data-nav="task3">Task 3: Attendance</button>
+        <button type="button" class="nav-tab" data-nav="viva">Viva &amp; Explanations</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-reset-data desktop-only" id="btn-reset-demo" title="Clear localStorage and restore initial seeded data">Reset Demo Data</button>
+        <button type="button" class="hamburger" id="hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         VIEW 1: OVERVIEW (PORTAL HOME)
+         ======================================================================= -->
+    <section id="view-overview" class="view-section active" aria-labelledby="overview-title">
+      <div class="hero-banner">
+        <h1 id="overview-title">Web Engineering — Practice Assignments (Semester 6)</h1>
+        <p class="hero-subtitle">Prepared by <strong>Abdul Baseer Shaikh</strong> · BS Software Engineering 6A</p>
+        <div class="hero-meta">
+          <span class="hero-pill">Pure HTML5 · CSS3 · Vanilla JS</span>
+          <span class="hero-pill">100% Client-Side (No Backend)</span>
+          <span class="hero-pill">localStorage Persistent</span>
+          <span class="hero-pill">Responsive &amp; Accessible</span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <!-- Task 1 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-teal">Task 1 · Forms &amp; Validation</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Online Hospital Appointment System</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">ShifaCare Online Appointment Desk with semantic HTML5 controls and real-time JS validation.</p>
+            <ul class="checklist">
+              <li><code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, labels &amp; attributes</li>
+              <li>Dynamic doctor dropdown by department</li>
+              <li>Pakistani phone, email &amp; future date rules</li>
+              <li>Inline errors + Booking list in localStorage</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-teal" data-nav="task1">Open Task 1 →</button>
+        </article>
+
+        <!-- Task 2 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-indigo">Task 2 · Responsive Layout</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Responsive Online Shopping Website</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">BazaarGrid PK built with CSS Grid, Flexbox, custom SVG artwork, and live breakpoint indicator.</p>
+            <ul class="checklist">
+              <li>Desktop 4 cols · Tablet 2 cols · Mobile 1 col</li>
+              <li>Shopping cart stacks below catalogue on mobile</li>
+              <li>Search, category filters &amp; cart quantities</li>
+              <li>Customer login form with invalid styles</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary" data-nav="task2">Open Task 2 →</button>
+        </article>
+
+        <!-- Task 3 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-amber">Task 3 · DOM &amp; Logic</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Employee Attendance Management</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">StaffPulse HR dashboard with exact ID search, duplicate detection, and penalty calculation.</p>
+            <ul class="checklist">
+              <li>Reporting 09:00 AM · Grace until 09:10 AM</li>
+              <li>PKR 100 / started 15-min late interval</li>
+              <li>Check-out must not be earlier than check-in</li>
+              <li>Row updates via Event Delegation on <code>&lt;tbody&gt;</code></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="task3">Open Task 3 →</button>
+        </article>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:0.4rem;">How to Use &amp; Verify This Submission</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:0.6rem;">
+          All three assignments run <strong>100% client-side</strong> inside this single HTML file with zero external frameworks, zero broken image URLs, and zero backend required. Data automatically persists in <code>localStorage</code> across refreshes. Click <strong>Reset Demo Data</strong> in the top bar anytime to restore the original seeded appointments, cart, and attendance records.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="btn btn-outline btn-sm" data-nav="viva">Read All Written Explanations (Viva Ready)</button>
+          <button type="button" class="btn-reset-data" id="btn-reset-demo-inline">Reset Demo Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: TASK 1 — ONLINE HOSPITAL APPOINTMENT SYSTEM
+         ======================================================================= -->
+    <section id="view-task1" class="view-section" aria-labelledby="t1-title">
+      <div class="hospital-header">
+        <div>
+          <h2 id="t1-title">ShifaCare Online Appointment Desk</h2>
+          <p>Task 1 · Semantic HTML5 Form Design &amp; Client-Side JavaScript Validation</p>
+        </div>
+        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff; border-color:rgba(255,255,255,0.35);">24/7 Booking Portal</span>
+      </div>
+
+      <div id="t1-alert" class="hidden" role="status" aria-live="polite"></div>
+
+      <div class="t1-layout">
+        <!-- Appointment Booking Form -->
+        <div class="card">
+          <h3 style="margin-bottom:0.75rem;">Book a Patient Appointment</h3>
+          <!-- novalidate disables default browser tooltips so our custom inline JS errors show cleanly -->
+          <form id="hospital-form" novalidate>
+            <fieldset class="form-group-box">
+              <legend>Personal Information</legend>
+
+              <div class="field">
+                <label for="patient-name">Patient Full Name <span class="req-star">*</span></label>
+                <input type="text" id="patient-name" name="patientName" placeholder="e.g., Ayesha Siddiqui" required minlength="3" autocomplete="name" />
+                <span class="field-hint">Letters and spaces only (minimum 3 characters).</span>
+                <span class="error-msg" id="err-patient-name"></span>
+              </div>
+
+              <div class="field">
+                <label for="patient-phone">Contact Number <span class="req-star">*</span></label>
+                <input type="tel" id="patient-phone" name="patientPhone" placeholder="e.g., 0300-1234567" required autocomplete="tel" />
+                <span class="field-hint">Accepted formats: <code>0300-1234567</code>, <code>03001234567</code>, or <code>+923001234567</code>.</span>
+                <span class="error-msg" id="err-patient-phone"></span>
+              </div>
+
+              <div class="field">
+                <label for="patient-email">Email Address <span class="req-star">*</span></label>
+                <input type="email" id="patient-email" name="patientEmail" placeholder="e.g., ayesha@example.com" required autocomplete="email" />
+                <span class="error-msg" id="err-patient-email"></span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group-box">
+              <legend>Appointment Details</legend>
+
+              <div class="field">
+                <label for="dept-select">Medical Department <span class="req-star">*</span></label>
+                <select id="dept-select" name="department" required>
+                  <option value="">-- Select Department --</option>
+                  <option value="Cardiology">Cardiology</option>
+                  <option value="Neurology">Neurology</option>
+                  <option value="Orthopedics">Orthopedics</option>
+                  <option value="Dermatology">Dermatology</option>
+                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="General Medicine">General Medicine</option>
+                </select>
+                <span class="error-msg" id="err-dept-select"></span>
+              </div>
+
+              <div class="field">
+                <label for="doctor-select">Select Doctor <span class="req-star">*</span></label>
+                <select id="doctor-select" name="doctor" required disabled>
+                  <option value="">-- Select a department first --</option>
+                </select>
+                <span class="error-msg" id="err-doctor-select"></span>
+              </div>
+
+              <div class="field">
+                <label for="appt-date">Appointment Date <span class="req-star">*</span></label>
+                <input type="date" id="appt-date" name="appointmentDate" required />
+                <span class="field-hint">Past dates are not allowed.</span>
+                <span class="error-msg" id="err-appt-date"></span>
+              </div>
+
+              <div class="field">
+                <label for="medical-history">Medical History / Concerns</label>
+                <textarea id="medical-history" name="medicalHistory" rows="4" maxlength="400" placeholder="Briefly describe symptoms, allergies, or current medications..."></textarea>
+                <div class="char-counter-row">
+                  <span>Optional, helpful for the consulting physician.</span>
+                  <span id="history-counter">0 / 400</span>
+                </div>
+                <span class="error-msg" id="err-medical-history"></span>
+              </div>
+            </fieldset>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+              <button type="submit" class="btn btn-teal">Confirm Appointment</button>
+              <button type="button" class="btn btn-outline" id="btn-clear-t1">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Booked Appointments List -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+            <h3 style="margin:0;">Booked Appointments</h3>
+            <span class="badge badge-teal" id="appt-count">0 Bookings</span>
+          </div>
+          <div id="appointments-list" class="appointment-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Written Explanation (Task 1a & 1b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 1a &amp; 1b): HTML Controls &amp; Server-Side Validation</summary>
+        <div class="exp-body">
+          <h4>(a) Why These HTML Controls Improve Usability &amp; Data Accuracy</h4>
+          <ul>
+            <li><strong><code>&lt;fieldset&gt;</code> &amp; <code>&lt;legend&gt;</code>:</strong> Logically groups related fields (Personal Information vs. Appointment Details), reducing cognitive load and improving screen-reader navigation.</li>
+            <li><strong><code>&lt;label for="..."&gt;</code>:</strong> Explicitly binds text labels to inputs so clicking the label focuses the input and assistive technologies announce the field purpose.</li>
+            <li><strong><code>&lt;select&gt;</code> dropdowns (Department &amp; Doctor):</strong> Prevents typos by constraining choices to valid hospital departments and dynamically filtering doctors per department.</li>
+            <li><strong><code>type="tel"</code>, <code>type="email"</code>, <code>type="date"</code>:</strong> Triggers optimized mobile keyboards (numeric keypad for phone, <code>@</code> key for email) and native date pickers with <code>min</code> constraints.</li>
+            <li><strong><code>&lt;textarea&gt;</code>:</strong> Provides multi-line input suited for unstructured medical concerns, paired with <code>maxlength</code> and a live character counter.</li>
+          </ul>
+          <h4>(b) Why Server-Side Validation Is Still Necessary</h4>
+          <ul>
+            <li><strong>DevTools / Client Bypass:</strong> Users can disable JavaScript, edit HTML attributes, or modify validation scripts directly in the browser.</li>
+            <li><strong>Direct API Requests:</strong> Attackers can bypass the UI completely using tools like Postman or <code>curl</code> to send malformed payloads straight to the server.</li>
+            <li><strong>Database Integrity &amp; Security:</strong> Only the server can reliably verify doctor slot availability against the live database and sanitize inputs to prevent SQL Injection and XSS attacks.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: TASK 2 — RESPONSIVE ONLINE SHOPPING WEBSITE ("BazaarGrid PK")
+         ======================================================================= -->
+    <section id="view-task2" class="view-section" aria-labelledby="t2-title">
+      <div class="shop-toolbar">
+        <div>
+          <h2 id="t2-title" style="margin:0;">Task 2: Responsive Online Shopping Website</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">CSS Grid, Flexbox, Relative Units, Custom SVG Art &amp; Breakpoint Adaptation</p>
+        </div>
+        <span class="badge badge-indigo" id="viewport-badge">Checking viewport...</span>
+      </div>
+
+      <!-- Inner Shopping Navigation Bar -->
+      <nav class="shop-navbar" aria-label="BazaarGrid Shopping Navigation">
+        <div class="shop-brand">
+          <span style="display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; border-radius:0.45rem; background:var(--primary); color:#fff; font-size:0.85rem;">BG</span>
+          BazaarGrid PK
+        </div>
+        <div class="shop-nav-links">
+          <a href="#shop-catalogue">Catalogue</a>
+          <a href="#shop-cart">Cart (<span id="nav-cart-count">0</span>)</a>
+          <a href="#shop-login">Customer Login</a>
+        </div>
+      </nav>
+
+      <!-- Search & Category Filter Row -->
+      <div class="shop-search-row" id="shop-catalogue">
+        <input type="search" id="shop-search" class="shop-search-input" placeholder="Search products (e.g., Keyboard, Hoodie, Watch)..." aria-label="Search products" />
+        <div class="filter-pills" id="category-pills">
+          <button type="button" class="pill-btn active" data-category="All">All</button>
+          <button type="button" class="pill-btn" data-category="Electronics">Electronics</button>
+          <button type="button" class="pill-btn" data-category="Apparel">Apparel</button>
+          <button type="button" class="pill-btn" data-category="Accessories">Accessories</button>
+          <button type="button" class="pill-btn" data-category="Home">Home</button>
+        </div>
+        <span class="badge badge-gray" id="product-result-count">8 items</span>
+      </div>
+
+      <!-- Main Responsive Grid Layout (Catalogue Left, Cart Right; Cart stacks BELOW on mobile) -->
+      <div class="shop-layout">
+        <div class="product-grid" id="product-grid">
+          <!-- Populated dynamically with inline SVG product illustrations -->
+        </div>
+
+        <aside class="card cart-panel" id="shop-cart" aria-labelledby="cart-heading">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 id="cart-heading" style="margin:0; font-size:1.05rem;">Shopping Cart</h3>
+            <span class="badge badge-teal" id="cart-item-count">0 items</span>
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--text-subtle); margin-top:0.5rem;" id="shipping-text">
+            Add PKR 10,000 for free shipping!
+          </div>
+          <div class="shipping-bar">
+            <div class="shipping-bar-fill" id="shipping-bar-fill" style="width:0%;"></div>
+          </div>
+
+          <div class="cart-items" id="cart-items">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="cart-summary-line">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">PKR 0</span>
+          </div>
+          <div class="cart-summary-line">
+            <span>Shipping</span>
+            <span id="cart-shipping">PKR 0</span>
+          </div>
+          <div class="cart-total">
+            <span>Grand Total</span>
+            <span id="cart-total">PKR 0</span>
+          </div>
+
+          <button type="button" class="btn btn-teal" style="width:100%;" id="btn-checkout">Proceed to Checkout</button>
+          <div id="checkout-feedback" style="margin-top:0.65rem;"></div>
+        </aside>
+      </div>
+
+      <!-- Customer Login Form Section -->
+      <div class="card shop-login-card" id="shop-login">
+        <h3 style="margin-bottom:0.25rem;">Customer Login</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to track your BazaarGrid PK orders. (Demonstrates <code>:focus-visible</code> and invalid field styling.)</p>
+        <div id="login-feedback" class="hidden"></div>
+        <form id="shop-login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="customer@bazaargrid.pk" required />
+            <span class="error-msg" id="err-login-email"></span>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Minimum 6 characters" required minlength="6" />
+            <span class="error-msg" id="err-login-password"></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; font-size:0.85rem;">
+            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:500;">
+              <input type="checkbox" id="login-remember" style="width:auto;" /> Remember me
+            </label>
+            <a href="#shop-login" style="color:var(--primary); text-decoration:none; font-weight:600;">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Written Explanation (Task 2a & 2b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 2a &amp; 2b): Responsive CSS Rules &amp; Specificity</summary>
+        <div class="exp-body">
+          <h4>(a) Major Responsive CSS Declarations Used (20+ Meaningful Rules)</h4>
+          <ul>
+            <li><strong>Box Model &amp; Overflow:</strong> <code>box-sizing: border-box</code> ensures padding/borders stay inside element widths; <code>overflow-x: clip</code> on <code>html, body</code> prevents horizontal scrollbars on every screen size.</li>
+            <li><strong>Fluid Container:</strong> <code>width: 100%; max-width: 80rem; margin: 0 auto;</code> adapts gracefully from phones to widescreens using relative units (<code>rem</code>, <code>%</code>, <code>fr</code>).</li>
+            <li><strong>Product Grid Breakpoints:</strong> <code>display: grid</code> with <code>repeat(4, minmax(0, 1fr))</code> on desktop, <code>@media (max-width: 1023px)</code> switching to <code>2</code> columns on tablets, and <code>@media (max-width: 640px)</code> switching to <code>1</code> column with <code>.cart-panel { order: 2; }</code> so the cart sits below the catalogue.</li>
+            <li><strong>Interactive States:</strong> <code>transition</code> + <code>:hover</code> elevate product cards and buttons; <code>:focus-visible</code> adds a high-contrast keyboard focus ring; <code>.is-invalid</code> and <code>:user-invalid</code> highlight bad inputs clearly.</li>
+          </ul>
+          <h4>(b) CSS Selectors &amp; Specificity Hierarchy</h4>
+          <p>When multiple rules target the same element, browsers resolve conflicts using specificity weight <strong>(inline, ID, class/pseudo-class/attribute, element)</strong>:</p>
+          <ul>
+            <li><strong>Inline styles</strong> (<code>1,0,0,0</code>) override stylesheet selectors.</li>
+            <li><strong>ID selectors</strong> like <code>#login-email</code> (<code>0,1,0,0</code>) override classes.</li>
+            <li><strong>Class, attribute &amp; pseudo-class selectors</strong> like <code>.btn-add-cart:hover</code> (<code>0,0,2,0</code>) override single classes (<code>0,0,1,0</code>) and element selectors.</li>
+            <li><strong>Element selectors</strong> like <code>input</code> or <code>button</code> (<code>0,0,0,1</code>) have the lowest priority.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: TASK 3 — EMPLOYEE ATTENDANCE MANAGEMENT SYSTEM ("StaffPulse HR")
+         ======================================================================= -->
+    <section id="view-task3" class="view-section" aria-labelledby="t3-title">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <h2 id="t3-title" style="margin:0;">StaffPulse HR — Employee Attendance Dashboard</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">Official Time: <strong>09:00 AM</strong> · Grace Period: <strong>10 min (≤ 09:10 AM)</strong> · Late Penalty: <strong>PKR 100 / started 15-min interval</strong></p>
+        </div>
+        <span class="badge badge-indigo">Event Delegation Active</span>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Employees</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Present (On Time)</div>
+          <div class="kpi-value" style="color:var(--success);" id="kpi-ontime">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Late Arrivals</div>
+          <div class="kpi-value" style="color:var(--warning);" id="kpi-late">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Absent</div>
+          <div class="kpi-value" style="color:var(--danger);" id="kpi-absent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Penalties</div>
+          <div class="kpi-value" style="color:var(--primary);" id="kpi-penalty">PKR 0</div>
+        </div>
+      </div>
+
+      <!-- Attendance Control Panel -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3 style="margin-bottom:0.85rem;">Attendance Control Panel</h3>
+        <div id="hr-alert" class="hidden" role="status" aria-live="polite"></div>
+
+        <div class="hr-controls-grid">
+          <div class="field" style="margin:0;">
+            <label for="hr-date">Attendance Date</label>
+            <input type="date" id="hr-date" />
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-emp-id">Exact Employee ID</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input type="text" id="hr-emp-id" placeholder="e.g., EMP-104" class="mono" />
+              <button type="button" class="btn btn-outline btn-sm" id="btn-find-emp">Find</button>
+            </div>
+            <span class="field-hint">Format: <code>EMP-101</code> to <code>EMP-108</code></span>
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-checkin">Check-In Time</label>
+            <input type="time" id="hr-checkin" value="09:22" />
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-checkout">Check-Out Time</label>
+            <input type="time" id="hr-checkout" value="17:00" />
+          </div>
+        </div>
+
+        <div class="hr-action-bar">
+          <button type="button" class="btn btn-teal" id="btn-mark-present">Mark Present</button>
+          <button type="button" class="btn btn-danger-outline" id="btn-mark-absent">Mark Absent</button>
+          <button type="button" class="btn btn-primary" id="btn-record-checkout">Record Check-Out</button>
+          <button type="button" class="btn btn-outline" id="btn-clear-hr">Clear Selection</button>
+          <span id="live-penalty-preview" style="font-size:0.82rem; color:var(--text-muted); margin-left:auto;"></span>
+        </div>
+      </div>
+
+      <!-- Attendance Register Table -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Date</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th>Status</th>
+              <th>Late (min)</th>
+              <th>Penalty (PKR)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-tbody">
+            <!-- Dynamically generated rows; clicks handled via event delegation on tbody -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Written Explanation (Task 3a & 3b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 3a &amp; 3b): DOM APIs, Penalty Formula &amp; Event Delegation</summary>
+        <div class="exp-body">
+          <h4>(a) DOM Manipulation APIs Used</h4>
+          <ul>
+            <li><strong><code>document.getElementById()</code>:</strong> Fast lookup for unique elements like the form inputs (<code>#hr-emp-id</code>, <code>#hr-checkin</code>) and KPI counters.</li>
+            <li><strong><code>document.querySelector()</code>:</strong> Selects elements with CSS selectors, such as finding a specific row via <code>tr[data-emp-id="EMP-104"]</code> so we update <em>only that row</em> without reloading the page.</li>
+            <li><strong><code>addEventListener()</code>:</strong> Attaches clean, decoupled handlers for <code>click</code>, <code>input</code>, and <code>change</code> events.</li>
+          </ul>
+          <h4>(b) Event Delegation &amp; Penalty Calculation Formula</h4>
+          <ul>
+            <li><strong>Event Delegation:</strong> Instead of attaching 32+ separate click listeners to every dynamically generated row button, we attach <strong>one</strong> listener to <code>#attendance-tbody</code> and inspect <code>event.target.closest('button[data-action]')</code>. This improves memory performance and works automatically whenever rows are re-rendered.</li>
+            <li><strong>Late Penalty Rule:</strong> Convert time to minutes from midnight. If <code>checkInMins &gt; 550</code> (09:10 AM), <code>lateMinutes = checkInMins - 540</code> (09:00 AM), <code>intervals = Math.ceil(lateMinutes / 15)</code>, and <code>penalty = intervals * 100</code> PKR. Example: 09:22 AM → 22 min late → <code>Math.ceil(22/15) = 2</code> intervals → PKR 200.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: VIVA & EXPLANATIONS (PRINTABLE)
+         ======================================================================= -->
+    <section id="view-viva" class="view-section" aria-labelledby="viva-title">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+        <div>
+          <h2 id="viva-title" style="margin:0;">Viva &amp; Written Explanations Reference</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">Consolidated answers for all 5 theoretical prompts from the Semester 6 Web Engineering PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primary no-print" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="viva-section">
+          <h3>1. HTML Form Controls &amp; Usability (Task 1a)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Semantic HTML5 controls reduce user error before JavaScript even runs: <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> organize personal and appointment fields; <code>&lt;label for&gt;</code> links text to controls for accessibility; <code>&lt;select&gt;</code> dropdowns prevent misspelled department/doctor names; <code>type="tel"</code>, <code>type="email"</code>, and <code>type="date"</code> show specialized mobile keyboards and pickers; and <code>&lt;textarea&gt;</code> accommodates multi-line medical histories.
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>2. Why Server-Side Validation Is Necessary (Task 1b)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Client-side validation improves UX with instant feedback, but it cannot be trusted for security. Users can bypass it via Browser DevTools, disabling JavaScript, or sending raw HTTP requests via Postman/<code>curl</code>. Server-side validation enforces database integrity, checks real-time slot availability, and prevents injection attacks (SQLi, XSS).
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>3. Responsive CSS Grid, Flexbox &amp; Relative Units (Task 2a)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Using <code>box-sizing: border-box</code>, <code>max-width: 80rem</code>, <code>overflow-x: clip</code>, and CSS Grid with <code>minmax(0, 1fr)</code> prevents overlapping images and horizontal scrolling. Media queries adapt the catalogue smoothly across Desktop (4 cols, <code>≥1024px</code>), Tablet (2 cols, <code>641px–1023px</code>), and Mobile (1 col, <code>≤640px</code>) while placing the cart below the catalogue via <code>order: 2</code>.
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>4. CSS Selectors &amp; Specificity Table (Task 2b)</h3>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Selector Type</th>
+                <th>Example</th>
+                <th>Specificity Weight</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Inline Style</td><td><code>style="color:red"</code></td><td><code>(1, 0, 0, 0)</code></td><td>Highest</td></tr>
+              <tr><td>ID Selector</td><td><code>#login-email</code></td><td><code>(0, 1, 0, 0)</code></td><td>High</td></tr>
+              <tr><td>Class / Pseudo / Attr</td><td><code>.btn-add-cart:hover</code></td><td><code>(0, 0, 2, 0)</code></td><td>Medium</td></tr>
+              <tr><td>Single Class</td><td><code>.product-card</code></td><td><code>(0, 0, 1, 0)</code></td><td>Low-Medium</td></tr>
+              <tr><td>Element / Type</td><td><code>button</code>, <code>input</code></td><td><code>(0, 0, 0, 1)</code></td><td>Lowest</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="viva-section" style="margin-bottom:0;">
+          <h3>5. DOM APIs, Event Delegation &amp; Penalty Logic (Task 3a &amp; 3b)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            <code>getElementById()</code> fetches unique inputs and KPI readouts; <code>querySelector()</code> targets a single table row (<code>tr[data-emp-id="..."]</code>) for surgical updates without page reloads; and <code>addEventListener()</code> on <code>&lt;tbody&gt;</code> uses <strong>event delegation</strong> (<code>event.target.closest('button[data-action]')</code>) so dynamically generated buttons always respond with minimal memory overhead.
+          </p>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+            <strong>Edge Cases Covered:</strong> <code>09:10 AM</code> → 0 min late (PKR 0, On Time); <code>09:11 AM</code> → 11 min late → 1 interval (PKR 100, Late); <code>09:22 AM</code> → 22 min late → 2 intervals (PKR 200, Late); <code>check-out &lt; check-in</code> → blocked with validation error.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/script.js"></script>
+</body>
+</html>
