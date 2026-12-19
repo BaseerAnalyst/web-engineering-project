@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Engineering — Practice Assignments (Semester 6) | Abdul Baseer Shaikh</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & GLOBAL RESET
+       Pure CSS variables for clean light theme, deep indigo/teal accents,
+       high contrast typography, and zero horizontal overflow.
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+
+      --primary: #4f46e5;       /* Deep Indigo */
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;        /* Deep Teal */
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+
+      --radius-sm: 0.375rem;
+      --radius-md: 0.625rem;
+      --radius-lg: 0.875rem;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, p {
+      margin-top: 0;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+
+    /* Accessible keyboard focus ring */
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Skip / Utility classes */
+    .hidden { display: none !important; }
+    .container {
+      width: 100%;
+      max-width: 80rem; /* 1280px relative unit */
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 1.5rem; }
+    }
+
+    /* =========================================================================
+       2. TOP PORTAL NAVIGATION BAR
+       ========================================================================= */
+    .portal-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 4rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-mark {
+      width: 2.15rem;
+      height: 2.15rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-subtle);
+      line-height: 1.1;
+    }
+
+    .portal-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c7d2fe;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-reset-data {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-reset-data:hover {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .hamburger {
+      display: none;
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    @media (max-width: 900px) {
+      .hamburger { display: inline-flex; align-items: center; justify-content: center; }
+      .portal-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.75rem 1rem 1rem;
+        gap: 0.35rem;
+        display: none;
+      }
+      .portal-nav.open { display: flex; }
+      .nav-tab { text-align: left; padding: 0.65rem 0.85rem; }
+      .btn-reset-data.desktop-only { display: none; }
+    }
+
+    /* =========================================================================
+       3. COMMON UI COMPONENTS (Cards, Buttons, Badges, Alerts, Accordions)
+       ========================================================================= */
+    main {
+      padding: 1.75rem 0 3.5rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25); }
+
+    .btn-teal {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-teal:hover { background: var(--accent-hover); box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btn-danger-outline:hover { background: var(--danger-bg); }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-indigo { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+    .badge-teal { background: var(--accent-soft); color: var(--accent); border-color: #99f6e4; }
+    .badge-green { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge-gray { background: var(--surface-alt); color: var(--text-muted); border-color: var(--border-strong); }
+
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .alert-success { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .alert-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .alert-info { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+
+    /* Collapsible Explanation Accordion */
+    details.explanation-card {
+      margin-top: 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    details.explanation-card summary {
+      padding: 1rem 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      transition: background-color 0.15s ease;
+    }
+    details.explanation-card summary:hover { background: var(--surface-alt); }
+    details.explanation-card summary::after {
+      content: "Expand +";
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    details.explanation-card[open] summary::after { content: "Collapse −"; }
+    details.explanation-card .exp-body {
+      padding: 0 1.25rem 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+    details.explanation-card .exp-body h4 {
+      color: var(--text);
+      margin: 1rem 0 0.4rem;
+    }
+    details.explanation-card .exp-body ul {
+      margin: 0.25rem 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+    details.explanation-card .exp-body li { margin-bottom: 0.3rem; }
+
+    /* Toast notification */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 22rem;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* =========================================================================
+       4. VIEW 1: OVERVIEW (PORTAL HOME)
+       ========================================================================= */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f766e 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-banner h1 {
+      font-size: clamp(1.45rem, 3vw, 2.15rem);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .hero-subtitle {
+      font-size: 1rem;
+      color: #e0e7ff;
+      margin-bottom: 1rem;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 960px) {
+      .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .overview-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .task-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .checklist li {
+      padding: 0.25rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+    .checklist li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       5. VIEW 2: TASK 1 — HOSPITAL APPOINTMENT SYSTEM
+       ========================================================================= */
+    .hospital-header {
+      background: linear-gradient(120deg, #0f766e, #0d9488);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .hospital-header h2 { margin-bottom: 0.25rem; font-size: 1.45rem; }
+    .hospital-header p { margin: 0; color: #ccfbf1; font-size: 0.92rem; }
+
+    .t1-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .t1-layout { grid-template-columns: 1fr; }
+    }
+
+    fieldset.form-group-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem 1.15rem;
+      margin: 0 0 1.25rem;
+      background: #fcfdff;
+    }
+    fieldset.form-group-box legend {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      padding: 0 0.45rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .req-star { color: var(--danger); }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .field input:focus-visible,
+    .field select:focus-visible,
+    .field textarea:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    /* Invalid visual state (used by both Task 1 and Task 2 login) */
+    .field input.is-invalid,
+    .field select.is-invalid,
+    .field textarea.is-invalid,
+    input.is-invalid:user-invalid {
+      border-color: var(--danger);
+      background-color: #fef2f2;
+    }
+    .field-hint {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      margin-top: 0.2rem;
+    }
+    .error-msg {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+      margin-top: 0.25rem;
+      min-height: 1em;
+    }
+    .char-counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      margin-top: 0.2rem;
+    }
+
+    .appointment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .appointment-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      background: var(--surface);
+    }
+    .appointment-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .appointment-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       6. VIEW 3: TASK 2 — RESPONSIVE ONLINE SHOPPING WEBSITE ("BazaarGrid PK")
+       Demonstrates CSS Grid, Flexbox, relative units, >= 20 CSS declarations,
+       :hover, :focus-visible, invalid states, and 2+ media query breakpoints.
+       ========================================================================= */
+    .shop-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Dedicated Inner Shopping Navigation Bar */
+    .shop-navbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .shop-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    .shop-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .shop-nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .shop-nav-links a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .shop-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .shop-search-input {
+      flex: 1 1 16rem;
+      max-width: 28rem;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .shop-search-input:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .pill-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Shop Layout: Catalogue Left + Cart Summary Right */
+    .shop-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    /* STRICT Product Grid Breakpoints:
+       Desktop (>=1024px): 4 columns
+       Tablet (641px–1023px): 2 columns
+       Mobile (<=640px): 1 column + Cart stacks BELOW catalogue */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 1023px) {
+      .shop-layout {
+        grid-template-columns: minmax(0, 1fr) 17.5rem;
+      }
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shop-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .product-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      .cart-panel {
+        order: 2; /* Ensure Cart stacks BELOW catalogue on mobile */
+      }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #c7d2fe;
+    }
+    .product-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .product-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .product-body {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .product-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .product-price {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .product-rating {
+      font-size: 0.78rem;
+      color: var(--warning);
+      font-weight: 600;
+    }
+    .btn-add-cart {
+      margin-top: auto;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-add-cart:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.3);
+    }
+    .btn-add-cart:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .cart-panel {
+      position: sticky;
+      top: 5rem;
+    }
+    @media (max-width: 640px) {
+      .cart-panel { position: static; }
+    }
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0.75rem 0 1rem;
+      max-height: 20rem;
+      overflow-y: auto;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.25rem;
+    }
+    .qty-btn {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.25rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .qty-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .cart-summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      padding-top: 0.6rem;
+      margin-top: 0.4rem;
+      border-top: 2px solid var(--border);
+      margin-bottom: 0.85rem;
+    }
+
+    .shipping-bar {
+      height: 0.45rem;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.4rem 0 0.75rem;
+    }
+    .shipping-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Customer Login Section in Task 2 */
+    .shop-login-card {
+      margin-top: 1.5rem;
+      max-width: 34rem;
+    }
+
+    /* =========================================================================
+       7. VIEW 4: TASK 3 — EMPLOYEE ATTENDANCE MANAGEMENT ("StaffPulse HR")
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 0.2rem;
+    }
+
+    .hr-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 900px) {
+      .hr-controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .hr-controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .hr-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 56rem;
+      font-size: 0.85rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      padding: 0.7rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.data-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table tr.row-highlight {
+      animation: rowFlash 1.4s ease;
+    }
+    @keyframes rowFlash {
+      0% { background-color: #fef08a; }
+      100% { background-color: transparent; }
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.3rem;
+    }
+
+    /* =========================================================================
+       8. VIEW 5: VIVA & EXPLANATIONS (Printable)
+       ========================================================================= */
+    .viva-section {
+      margin-bottom: 1.5rem;
+    }
+    .viva-section h3 {
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin: 0.75rem 0;
+    }
+    .spec-table th,
+    .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    .spec-table th { background: var(--surface-alt); }
+
+    @media print {
+      .portal-header, .no-print, #toast-container { display: none !important; }
+      body { background: #fff; }
+      .card { border: 1px solid #cbd5e1; box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PORTAL TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="portal-header">
+    <div class="container nav-inner">
+      <button type="button" class="brand" data-nav="overview" aria-label="Go to Portal Overview">
+        <span class="brand-mark">WE</span>
+        <span class="brand-text">
+          Practice Portal
+          <span>Semester 6 · BS SE 6A</span>
+        </span>
+      </button>
+
+      <nav class="portal-nav" id="portal-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-nav="overview">Overview</button>
+        <button type="button" class="nav-tab" data-nav="task1">Task 1: Hospital</button>
+        <button type="button" class="nav-tab" data-nav="task2">Task 2: Shopping</button>
+        <button type="button" class="nav-tab" data-nav="task3">Task 3: Attendance</button>
+        <button type="button" class="nav-tab" data-nav="viva">Viva &amp; Explanations</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-reset-data desktop-only" id="btn-reset-demo" title="Clear localStorage and restore initial seeded data">Reset Demo Data</button>
+        <button type="button" class="hamburger" id="hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         VIEW 1: OVERVIEW (PORTAL HOME)
+         ======================================================================= -->
+    <section id="view-overview" class="view-section active" aria-labelledby="overview-title">
+      <div class="hero-banner">
+        <h1 id="overview-title">Web Engineering — Practice Assignments (Semester 6)</h1>
+        <p class="hero-subtitle">Prepared by <strong>Abdul Baseer Shaikh</strong> · BS Software Engineering 6A</p>
+        <div class="hero-meta">
+          <span class="hero-pill">Pure HTML5 · CSS3 · Vanilla JS</span>
+          <span class="hero-pill">100% Client-Side (No Backend)</span>
+          <span class="hero-pill">localStorage Persistent</span>
+          <span class="hero-pill">Responsive &amp; Accessible</span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <!-- Task 1 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-teal">Task 1 · Forms &amp; Validation</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Online Hospital Appointment System</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">ShifaCare Online Appointment Desk with semantic HTML5 controls and real-time JS validation.</p>
+            <ul class="checklist">
+              <li><code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, labels &amp; attributes</li>
+              <li>Dynamic doctor dropdown by department</li>
+              <li>Pakistani phone, email &amp; future date rules</li>
+              <li>Inline errors + Booking list in localStorage</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-teal" data-nav="task1">Open Task 1 →</button>
+        </article>
+
+        <!-- Task 2 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-indigo">Task 2 · Responsive Layout</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Responsive Online Shopping Website</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">BazaarGrid PK built with CSS Grid, Flexbox, custom SVG artwork, and live breakpoint indicator.</p>
+            <ul class="checklist">
+              <li>Desktop 4 cols · Tablet 2 cols · Mobile 1 col</li>
+              <li>Shopping cart stacks below catalogue on mobile</li>
+              <li>Search, category filters &amp; cart quantities</li>
+              <li>Customer login form with invalid styles</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary" data-nav="task2">Open Task 2 →</button>
+        </article>
+
+        <!-- Task 3 Card -->
+        <article class="card task-card">
+          <div>
+            <span class="badge badge-amber">Task 3 · DOM &amp; Logic</span>
+            <h2 style="margin:0.65rem 0 0.25rem; font-size:1.2rem;">Employee Attendance Management</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.5rem;">StaffPulse HR dashboard with exact ID search, duplicate detection, and penalty calculation.</p>
+            <ul class="checklist">
+              <li>Reporting 09:00 AM · Grace until 09:10 AM</li>
+              <li>PKR 100 / started 15-min late interval</li>
+              <li>Check-out must not be earlier than check-in</li>
+              <li>Row updates via Event Delegation on <code>&lt;tbody&gt;</code></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="task3">Open Task 3 →</button>
+        </article>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:0.4rem;">How to Use &amp; Verify This Submission</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:0.6rem;">
+          All three assignments run <strong>100% client-side</strong> inside this single HTML file with zero external frameworks, zero broken image URLs, and zero backend required. Data automatically persists in <code>localStorage</code> across refreshes. Click <strong>Reset Demo Data</strong> in the top bar anytime to restore the original seeded appointments, cart, and attendance records.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="btn btn-outline btn-sm" data-nav="viva">Read All Written Explanations (Viva Ready)</button>
+          <button type="button" class="btn-reset-data" id="btn-reset-demo-inline">Reset Demo Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: TASK 1 — ONLINE HOSPITAL APPOINTMENT SYSTEM
+         ======================================================================= -->
+    <section id="view-task1" class="view-section" aria-labelledby="t1-title">
+      <div class="hospital-header">
+        <div>
+          <h2 id="t1-title">ShifaCare Online Appointment Desk</h2>
+          <p>Task 1 · Semantic HTML5 Form Design &amp; Client-Side JavaScript Validation</p>
+        </div>
+        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff; border-color:rgba(255,255,255,0.35);">24/7 Booking Portal</span>
+      </div>
+
+      <div id="t1-alert" class="hidden" role="status" aria-live="polite"></div>
+
+      <div class="t1-layout">
+        <!-- Appointment Booking Form -->
+        <div class="card">
+          <h3 style="margin-bottom:0.75rem;">Book a Patient Appointment</h3>
+          <!-- novalidate disables default browser tooltips so our custom inline JS errors show cleanly -->
+          <form id="hospital-form" novalidate>
+            <fieldset class="form-group-box">
+              <legend>Personal Information</legend>
+
+              <div class="field">
+                <label for="patient-name">Patient Full Name <span class="req-star">*</span></label>
+                <input type="text" id="patient-name" name="patientName" placeholder="e.g., Ayesha Siddiqui" required minlength="3" autocomplete="name" />
+                <span class="field-hint">Letters and spaces only (minimum 3 characters).</span>
+                <span class="error-msg" id="err-patient-name"></span>
+              </div>
+
+              <div class="field">
+                <label for="patient-phone">Contact Number <span class="req-star">*</span></label>
+                <input type="tel" id="patient-phone" name="patientPhone" placeholder="e.g., 0300-1234567" required autocomplete="tel" />
+                <span class="field-hint">Accepted formats: <code>0300-1234567</code>, <code>03001234567</code>, or <code>+923001234567</code>.</span>
+                <span class="error-msg" id="err-patient-phone"></span>
+              </div>
+
+              <div class="field">
+                <label for="patient-email">Email Address <span class="req-star">*</span></label>
+                <input type="email" id="patient-email" name="patientEmail" placeholder="e.g., ayesha@example.com" required autocomplete="email" />
+                <span class="error-msg" id="err-patient-email"></span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group-box">
+              <legend>Appointment Details</legend>
+
+              <div class="field">
+                <label for="dept-select">Medical Department <span class="req-star">*</span></label>
+                <select id="dept-select" name="department" required>
+                  <option value="">-- Select Department --</option>
+                  <option value="Cardiology">Cardiology</option>
+                  <option value="Neurology">Neurology</option>
+                  <option value="Orthopedics">Orthopedics</option>
+                  <option value="Dermatology">Dermatology</option>
+                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="General Medicine">General Medicine</option>
+                </select>
+                <span class="error-msg" id="err-dept-select"></span>
+              </div>
+
+              <div class="field">
+                <label for="doctor-select">Select Doctor <span class="req-star">*</span></label>
+                <select id="doctor-select" name="doctor" required disabled>
+                  <option value="">-- Select a department first --</option>
+                </select>
+                <span class="error-msg" id="err-doctor-select"></span>
+              </div>
+
+              <div class="field">
+                <label for="appt-date">Appointment Date <span class="req-star">*</span></label>
+                <input type="date" id="appt-date" name="appointmentDate" required />
+                <span class="field-hint">Past dates are not allowed.</span>
+                <span class="error-msg" id="err-appt-date"></span>
+              </div>
+
+              <div class="field">
+                <label for="medical-history">Medical History / Concerns</label>
+                <textarea id="medical-history" name="medicalHistory" rows="4" maxlength="400" placeholder="Briefly describe symptoms, allergies, or current medications..."></textarea>
+                <div class="char-counter-row">
+                  <span>Optional, helpful for the consulting physician.</span>
+                  <span id="history-counter">0 / 400</span>
+                </div>
+                <span class="error-msg" id="err-medical-history"></span>
+              </div>
+            </fieldset>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+              <button type="submit" class="btn btn-teal">Confirm Appointment</button>
+              <button type="button" class="btn btn-outline" id="btn-clear-t1">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Booked Appointments List -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+            <h3 style="margin:0;">Booked Appointments</h3>
+            <span class="badge badge-teal" id="appt-count">0 Bookings</span>
+          </div>
+          <div id="appointments-list" class="appointment-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Written Explanation (Task 1a & 1b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 1a &amp; 1b): HTML Controls &amp; Server-Side Validation</summary>
+        <div class="exp-body">
+          <h4>(a) Why These HTML Controls Improve Usability &amp; Data Accuracy</h4>
+          <ul>
+            <li><strong><code>&lt;fieldset&gt;</code> &amp; <code>&lt;legend&gt;</code>:</strong> Logically groups related fields (Personal Information vs. Appointment Details), reducing cognitive load and improving screen-reader navigation.</li>
+            <li><strong><code>&lt;label for="..."&gt;</code>:</strong> Explicitly binds text labels to inputs so clicking the label focuses the input and assistive technologies announce the field purpose.</li>
+            <li><strong><code>&lt;select&gt;</code> dropdowns (Department &amp; Doctor):</strong> Prevents typos by constraining choices to valid hospital departments and dynamically filtering doctors per department.</li>
+            <li><strong><code>type="tel"</code>, <code>type="email"</code>, <code>type="date"</code>:</strong> Triggers optimized mobile keyboards (numeric keypad for phone, <code>@</code> key for email) and native date pickers with <code>min</code> constraints.</li>
+            <li><strong><code>&lt;textarea&gt;</code>:</strong> Provides multi-line input suited for unstructured medical concerns, paired with <code>maxlength</code> and a live character counter.</li>
+          </ul>
+          <h4>(b) Why Server-Side Validation Is Still Necessary</h4>
+          <ul>
+            <li><strong>DevTools / Client Bypass:</strong> Users can disable JavaScript, edit HTML attributes, or modify validation scripts directly in the browser.</li>
+            <li><strong>Direct API Requests:</strong> Attackers can bypass the UI completely using tools like Postman or <code>curl</code> to send malformed payloads straight to the server.</li>
+            <li><strong>Database Integrity &amp; Security:</strong> Only the server can reliably verify doctor slot availability against the live database and sanitize inputs to prevent SQL Injection and XSS attacks.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: TASK 2 — RESPONSIVE ONLINE SHOPPING WEBSITE ("BazaarGrid PK")
+         ======================================================================= -->
+    <section id="view-task2" class="view-section" aria-labelledby="t2-title">
+      <div class="shop-toolbar">
+        <div>
+          <h2 id="t2-title" style="margin:0;">Task 2: Responsive Online Shopping Website</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">CSS Grid, Flexbox, Relative Units, Custom SVG Art &amp; Breakpoint Adaptation</p>
+        </div>
+        <span class="badge badge-indigo" id="viewport-badge">Checking viewport...</span>
+      </div>
+
+      <!-- Inner Shopping Navigation Bar -->
+      <nav class="shop-navbar" aria-label="BazaarGrid Shopping Navigation">
+        <div class="shop-brand">
+          <span style="display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; border-radius:0.45rem; background:var(--primary); color:#fff; font-size:0.85rem;">BG</span>
+          BazaarGrid PK
+        </div>
+        <div class="shop-nav-links">
+          <a href="#shop-catalogue">Catalogue</a>
+          <a href="#shop-cart">Cart (<span id="nav-cart-count">0</span>)</a>
+          <a href="#shop-login">Customer Login</a>
+        </div>
+      </nav>
+
+      <!-- Search & Category Filter Row -->
+      <div class="shop-search-row" id="shop-catalogue">
+        <input type="search" id="shop-search" class="shop-search-input" placeholder="Search products (e.g., Keyboard, Hoodie, Watch)..." aria-label="Search products" />
+        <div class="filter-pills" id="category-pills">
+          <button type="button" class="pill-btn active" data-category="All">All</button>
+          <button type="button" class="pill-btn" data-category="Electronics">Electronics</button>
+          <button type="button" class="pill-btn" data-category="Apparel">Apparel</button>
+          <button type="button" class="pill-btn" data-category="Accessories">Accessories</button>
+          <button type="button" class="pill-btn" data-category="Home">Home</button>
+        </div>
+        <span class="badge badge-gray" id="product-result-count">8 items</span>
+      </div>
+
+      <!-- Main Responsive Grid Layout (Catalogue Left, Cart Right; Cart stacks BELOW on mobile) -->
+      <div class="shop-layout">
+        <div class="product-grid" id="product-grid">
+          <!-- Populated dynamically with inline SVG product illustrations -->
+        </div>
+
+        <aside class="card cart-panel" id="shop-cart" aria-labelledby="cart-heading">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 id="cart-heading" style="margin:0; font-size:1.05rem;">Shopping Cart</h3>
+            <span class="badge badge-teal" id="cart-item-count">0 items</span>
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--text-subtle); margin-top:0.5rem;" id="shipping-text">
+            Add PKR 10,000 for free shipping!
+          </div>
+          <div class="shipping-bar">
+            <div class="shipping-bar-fill" id="shipping-bar-fill" style="width:0%;"></div>
+          </div>
+
+          <div class="cart-items" id="cart-items">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="cart-summary-line">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">PKR 0</span>
+          </div>
+          <div class="cart-summary-line">
+            <span>Shipping</span>
+            <span id="cart-shipping">PKR 0</span>
+          </div>
+          <div class="cart-total">
+            <span>Grand Total</span>
+            <span id="cart-total">PKR 0</span>
+          </div>
+
+          <button type="button" class="btn btn-teal" style="width:100%;" id="btn-checkout">Proceed to Checkout</button>
+          <div id="checkout-feedback" style="margin-top:0.65rem;"></div>
+        </aside>
+      </div>
+
+      <!-- Customer Login Form Section -->
+      <div class="card shop-login-card" id="shop-login">
+        <h3 style="margin-bottom:0.25rem;">Customer Login</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to track your BazaarGrid PK orders. (Demonstrates <code>:focus-visible</code> and invalid field styling.)</p>
+        <div id="login-feedback" class="hidden"></div>
+        <form id="shop-login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="customer@bazaargrid.pk" required />
+            <span class="error-msg" id="err-login-email"></span>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Minimum 6 characters" required minlength="6" />
+            <span class="error-msg" id="err-login-password"></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; font-size:0.85rem;">
+            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:500;">
+              <input type="checkbox" id="login-remember" style="width:auto;" /> Remember me
+            </label>
+            <a href="#shop-login" style="color:var(--primary); text-decoration:none; font-weight:600;">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Written Explanation (Task 2a & 2b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 2a &amp; 2b): Responsive CSS Rules &amp; Specificity</summary>
+        <div class="exp-body">
+          <h4>(a) Major Responsive CSS Declarations Used (20+ Meaningful Rules)</h4>
+          <ul>
+            <li><strong>Box Model &amp; Overflow:</strong> <code>box-sizing: border-box</code> ensures padding/borders stay inside element widths; <code>overflow-x: clip</code> on <code>html, body</code> prevents horizontal scrollbars on every screen size.</li>
+            <li><strong>Fluid Container:</strong> <code>width: 100%; max-width: 80rem; margin: 0 auto;</code> adapts gracefully from phones to widescreens using relative units (<code>rem</code>, <code>%</code>, <code>fr</code>).</li>
+            <li><strong>Product Grid Breakpoints:</strong> <code>display: grid</code> with <code>repeat(4, minmax(0, 1fr))</code> on desktop, <code>@media (max-width: 1023px)</code> switching to <code>2</code> columns on tablets, and <code>@media (max-width: 640px)</code> switching to <code>1</code> column with <code>.cart-panel { order: 2; }</code> so the cart sits below the catalogue.</li>
+            <li><strong>Interactive States:</strong> <code>transition</code> + <code>:hover</code> elevate product cards and buttons; <code>:focus-visible</code> adds a high-contrast keyboard focus ring; <code>.is-invalid</code> and <code>:user-invalid</code> highlight bad inputs clearly.</li>
+          </ul>
+          <h4>(b) CSS Selectors &amp; Specificity Hierarchy</h4>
+          <p>When multiple rules target the same element, browsers resolve conflicts using specificity weight <strong>(inline, ID, class/pseudo-class/attribute, element)</strong>:</p>
+          <ul>
+            <li><strong>Inline styles</strong> (<code>1,0,0,0</code>) override stylesheet selectors.</li>
+            <li><strong>ID selectors</strong> like <code>#login-email</code> (<code>0,1,0,0</code>) override classes.</li>
+            <li><strong>Class, attribute &amp; pseudo-class selectors</strong> like <code>.btn-add-cart:hover</code> (<code>0,0,2,0</code>) override single classes (<code>0,0,1,0</code>) and element selectors.</li>
+            <li><strong>Element selectors</strong> like <code>input</code> or <code>button</code> (<code>0,0,0,1</code>) have the lowest priority.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: TASK 3 — EMPLOYEE ATTENDANCE MANAGEMENT SYSTEM ("StaffPulse HR")
+         ======================================================================= -->
+    <section id="view-task3" class="view-section" aria-labelledby="t3-title">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <h2 id="t3-title" style="margin:0;">StaffPulse HR — Employee Attendance Dashboard</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">Official Time: <strong>09:00 AM</strong> · Grace Period: <strong>10 min (≤ 09:10 AM)</strong> · Late Penalty: <strong>PKR 100 / started 15-min interval</strong></p>
+        </div>
+        <span class="badge badge-indigo">Event Delegation Active</span>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Employees</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Present (On Time)</div>
+          <div class="kpi-value" style="color:var(--success);" id="kpi-ontime">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Late Arrivals</div>
+          <div class="kpi-value" style="color:var(--warning);" id="kpi-late">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Absent</div>
+          <div class="kpi-value" style="color:var(--danger);" id="kpi-absent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Penalties</div>
+          <div class="kpi-value" style="color:var(--primary);" id="kpi-penalty">PKR 0</div>
+        </div>
+      </div>
+
+      <!-- Attendance Control Panel -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3 style="margin-bottom:0.85rem;">Attendance Control Panel</h3>
+        <div id="hr-alert" class="hidden" role="status" aria-live="polite"></div>
+
+        <div class="hr-controls-grid">
+          <div class="field" style="margin:0;">
+            <label for="hr-date">Attendance Date</label>
+            <input type="date" id="hr-date" />
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-emp-id">Exact Employee ID</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input type="text" id="hr-emp-id" placeholder="e.g., EMP-104" class="mono" />
+              <button type="button" class="btn btn-outline btn-sm" id="btn-find-emp">Find</button>
+            </div>
+            <span class="field-hint">Format: <code>EMP-101</code> to <code>EMP-108</code></span>
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-checkin">Check-In Time</label>
+            <input type="time" id="hr-checkin" value="09:22" />
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="hr-checkout">Check-Out Time</label>
+            <input type="time" id="hr-checkout" value="17:00" />
+          </div>
+        </div>
+
+        <div class="hr-action-bar">
+          <button type="button" class="btn btn-teal" id="btn-mark-present">Mark Present</button>
+          <button type="button" class="btn btn-danger-outline" id="btn-mark-absent">Mark Absent</button>
+          <button type="button" class="btn btn-primary" id="btn-record-checkout">Record Check-Out</button>
+          <button type="button" class="btn btn-outline" id="btn-clear-hr">Clear Selection</button>
+          <span id="live-penalty-preview" style="font-size:0.82rem; color:var(--text-muted); margin-left:auto;"></span>
+        </div>
+      </div>
+
+      <!-- Attendance Register Table -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Date</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th>Status</th>
+              <th>Late (min)</th>
+              <th>Penalty (PKR)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-tbody">
+            <!-- Dynamically generated rows; clicks handled via event delegation on tbody -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Written Explanation (Task 3a & 3b) -->
+      <details class="explanation-card">
+        <summary>Written Explanation (Task 3a &amp; 3b): DOM APIs, Penalty Formula &amp; Event Delegation</summary>
+        <div class="exp-body">
+          <h4>(a) DOM Manipulation APIs Used</h4>
+          <ul>
+            <li><strong><code>document.getElementById()</code>:</strong> Fast lookup for unique elements like the form inputs (<code>#hr-emp-id</code>, <code>#hr-checkin</code>) and KPI counters.</li>
+            <li><strong><code>document.querySelector()</code>:</strong> Selects elements with CSS selectors, such as finding a specific row via <code>tr[data-emp-id="EMP-104"]</code> so we update <em>only that row</em> without reloading the page.</li>
+            <li><strong><code>addEventListener()</code>:</strong> Attaches clean, decoupled handlers for <code>click</code>, <code>input</code>, and <code>change</code> events.</li>
+          </ul>
+          <h4>(b) Event Delegation &amp; Penalty Calculation Formula</h4>
+          <ul>
+            <li><strong>Event Delegation:</strong> Instead of attaching 32+ separate click listeners to every dynamically generated row button, we attach <strong>one</strong> listener to <code>#attendance-tbody</code> and inspect <code>event.target.closest('button[data-action]')</code>. This improves memory performance and works automatically whenever rows are re-rendered.</li>
+            <li><strong>Late Penalty Rule:</strong> Convert time to minutes from midnight. If <code>checkInMins &gt; 550</code> (09:10 AM), <code>lateMinutes = checkInMins - 540</code> (09:00 AM), <code>intervals = Math.ceil(lateMinutes / 15)</code>, and <code>penalty = intervals * 100</code> PKR. Example: 09:22 AM → 22 min late → <code>Math.ceil(22/15) = 2</code> intervals → PKR 200.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: VIVA & EXPLANATIONS (PRINTABLE)
+         ======================================================================= -->
+    <section id="view-viva" class="view-section" aria-labelledby="viva-title">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+        <div>
+          <h2 id="viva-title" style="margin:0;">Viva &amp; Written Explanations Reference</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">Consolidated answers for all 5 theoretical prompts from the Semester 6 Web Engineering PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primary no-print" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="viva-section">
+          <h3>1. HTML Form Controls &amp; Usability (Task 1a)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Semantic HTML5 controls reduce user error before JavaScript even runs: <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> organize personal and appointment fields; <code>&lt;label for&gt;</code> links text to controls for accessibility; <code>&lt;select&gt;</code> dropdowns prevent misspelled department/doctor names; <code>type="tel"</code>, <code>type="email"</code>, and <code>type="date"</code> show specialized mobile keyboards and pickers; and <code>&lt;textarea&gt;</code> accommodates multi-line medical histories.
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>2. Why Server-Side Validation Is Necessary (Task 1b)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Client-side validation improves UX with instant feedback, but it cannot be trusted for security. Users can bypass it via Browser DevTools, disabling JavaScript, or sending raw HTTP requests via Postman/<code>curl</code>. Server-side validation enforces database integrity, checks real-time slot availability, and prevents injection attacks (SQLi, XSS).
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>3. Responsive CSS Grid, Flexbox &amp; Relative Units (Task 2a)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Using <code>box-sizing: border-box</code>, <code>max-width: 80rem</code>, <code>overflow-x: clip</code>, and CSS Grid with <code>minmax(0, 1fr)</code> prevents overlapping images and horizontal scrolling. Media queries adapt the catalogue smoothly across Desktop (4 cols, <code>≥1024px</code>), Tablet (2 cols, <code>641px–1023px</code>), and Mobile (1 col, <code>≤640px</code>) while placing the cart below the catalogue via <code>order: 2</code>.
+          </p>
+        </div>
+
+        <div class="viva-section">
+          <h3>4. CSS Selectors &amp; Specificity Table (Task 2b)</h3>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Selector Type</th>
+                <th>Example</th>
+                <th>Specificity Weight</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Inline Style</td><td><code>style="color:red"</code></td><td><code>(1, 0, 0, 0)</code></td><td>Highest</td></tr>
+              <tr><td>ID Selector</td><td><code>#login-email</code></td><td><code>(0, 1, 0, 0)</code></td><td>High</td></tr>
+              <tr><td>Class / Pseudo / Attr</td><td><code>.btn-add-cart:hover</code></td><td><code>(0, 0, 2, 0)</code></td><td>Medium</td></tr>
+              <tr><td>Single Class</td><td><code>.product-card</code></td><td><code>(0, 0, 1, 0)</code></td><td>Low-Medium</td></tr>
+              <tr><td>Element / Type</td><td><code>button</code>, <code>input</code></td><td><code>(0, 0, 0, 1)</code></td><td>Lowest</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="viva-section" style="margin-bottom:0;">
+          <h3>5. DOM APIs, Event Delegation &amp; Penalty Logic (Task 3a &amp; 3b)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            <code>getElementById()</code> fetches unique inputs and KPI readouts; <code>querySelector()</code> targets a single table row (<code>tr[data-emp-id="..."]</code>) for surgical updates without page reloads; and <code>addEventListener()</code> on <code>&lt;tbody&gt;</code> uses <strong>event delegation</strong> (<code>event.target.closest('button[data-action]')</code>) so dynamically generated buttons always respond with minimal memory overhead.
+          </p>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+            <strong>Edge Cases Covered:</strong> <code>09:10 AM</code> → 0 min late (PKR 0, On Time); <code>09:11 AM</code> → 11 min late → 1 interval (PKR 100, Late); <code>09:22 AM</code> → 22 min late → 2 intervals (PKR 200, Late); <code>check-out &lt; check-in</code> → blocked with validation error.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       GLOBAL HELPERS, LOCALSTORAGE & NAVIGATION
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      appointments: 'we_s6_appointments_v1',
+      cart: 'we_s6_cart_v1',
+      attendance: 'we_s6_attendance_v1'
+    };
+
+    function getLocalDateYYYYMMDD() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function setAlert(elId, type, html) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `alert alert-${type}`;
+      el.innerHTML = html;
+    }
+
+    function clearAlert(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = 'hidden';
+      el.innerHTML = '';
+    }
+
+    function formatPKR(num) {
+      return `PKR ${Number(num || 0).toLocaleString('en-PK')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    /* Navigation Tabs & Mobile Hamburger */
+    const portalNav = document.getElementById('portal-nav');
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.nav === viewName);
+      });
+
+      portalNav.classList.remove('open');
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewName === 'task2') updateViewportBadge();
+    }
+
+    document.addEventListener('click', (e) => {
+      const navTrigger = e.target.closest('[data-nav]');
+      if (navTrigger) {
+        e.preventDefault();
+        switchView(navTrigger.dataset.nav);
+      }
+    });
+
+    hamburgerBtn.addEventListener('click', () => {
+      const isOpen = portalNav.classList.toggle('open');
+      hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    /* Reset Demo Data */
+    function resetAllDemoData() {
+      localStorage.removeItem(STORAGE_KEYS.appointments);
+      localStorage.removeItem(STORAGE_KEYS.cart);
+      localStorage.removeItem(STORAGE_KEYS.attendance);
+      initTask1Data();
+      initTask2Data();
+      initTask3Data();
+      showToast('Demo data reset to original seeded state.');
+    }
+
+    document.getElementById('btn-reset-demo').addEventListener('click', resetAllDemoData);
+    document.getElementById('btn-reset-demo-inline').addEventListener('click', resetAllDemoData);
+
+    /* =========================================================================
+       TASK 1: ONLINE HOSPITAL APPOINTMENT SYSTEM
+       ========================================================================= */
+    const DOCTORS_BY_DEPT = {
+      'Cardiology': ['Dr. Tariq Mehmood (09:00 AM – 01:00 PM)', 'Dr. Hina Javed (02:00 PM – 06:00 PM)'],
+      'Neurology': ['Dr. Kamran Siddiqui (10:00 AM – 02:00 PM)', 'Dr. Sana Farooq (03:00 PM – 07:00 PM)'],
+      'Orthopedics': ['Dr. Bilal Qureshi (09:30 AM – 01:30 PM)', 'Dr. Usman Anwar (04:00 PM – 08:00 PM)'],
+      'Dermatology': ['Dr. Maham Raza (11:00 AM – 03:00 PM)', 'Dr. Nadia Khan (03:30 PM – 07:30 PM)'],
+      'Pediatrics': ['Dr. Faisal Iqbal (08:30 AM – 12:30 PM)', 'Dr. Sadia Malik (02:00 PM – 06:00 PM)'],
+      'General Medicine': ['Dr. Salman Ahmed (09:00 AM – 05:00 PM)', 'Dr. Ayesha Noor (10:00 AM – 04:00 PM)']
+    };
+
+    let appointments = [];
+
+    function initTask1Data() {
+      const today = getLocalDateYYYYMMDD();
+      const dateInput = document.getElementById('appt-date');
+      dateInput.min = today;
+      if (!dateInput.value) dateInput.value = today;
+
+      const saved = localStorage.getItem(STORAGE_KEYS.appointments);
+      if (saved) {
+        appointments = JSON.parse(saved);
+      } else {
+        appointments = [
+          {
+            ref: 'SC-1041',
+            name: 'Zainab Fatima',
+            phone: '0300-4521890',
+            email: 'zainab.f@example.com',
+            dept: 'Cardiology',
+            doctor: 'Dr. Tariq Mehmood (09:00 AM – 01:00 PM)',
+            date: today,
+            history: 'Routine ECG follow-up and blood pressure review.'
+          }
+        ];
+        localStorage.setItem(STORAGE_KEYS.appointments, JSON.stringify(appointments));
+      }
+      renderAppointments();
+    }
+
+    const deptSelect = document.getElementById('dept-select');
+    const doctorSelect = document.getElementById('doctor-select');
+    const historyInput = document.getElementById('medical-history');
+    const historyCounter = document.getElementById('history-counter');
+
+    deptSelect.addEventListener('change', () => {
+      const dept = deptSelect.value;
+      doctorSelect.innerHTML = '';
+      if (!dept || !DOCTORS_BY_DEPT[dept]) {
+        doctorSelect.disabled = true;
+        doctorSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+      } else {
+        doctorSelect.disabled = false;
+        doctorSelect.innerHTML = '<option value="">-- Select Doctor --</option>' +
+          DOCTORS_BY_DEPT[dept].map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      }
+      validateT1Field('dept-select');
+    });
+
+    historyInput.addEventListener('input', () => {
+      historyCounter.textContent = `${historyInput.value.length} / 400`;
+    });
+
+    function setFieldError(id, msg) {
+      const input = document.getElementById(id);
+      const err = document.getElementById(`err-${id}`);
+      if (msg) {
+        input.classList.add('is-invalid');
+        input.setAttribute('aria-invalid', 'true');
+        if (err) err.textContent = msg;
+        return false;
+      } else {
+        input.classList.remove('is-invalid');
+        input.removeAttribute('aria-invalid');
+        if (err) err.textContent = '';
+        return true;
+      }
+    }
+
+    function validateT1Field(id) {
+      const val = document.getElementById(id).value.trim();
+      const today = getLocalDateYYYYMMDD();
+
+      if (id === 'patient-name') {
+        if (!val) return setFieldError(id, 'Patient full name is required.');
+        if (val.length < 3) return setFieldError(id, 'Name must be at least 3 characters.');
+        if (!/^[A-Za-z\s.'-]+$/.test(val)) return setFieldError(id, 'Name may only contain letters and spaces.');
+        return setFieldError(id, '');
+      }
+      if (id === 'patient-phone') {
+        if (!val) return setFieldError(id, 'Contact number is required.');
+        const phoneRegex = /^(\+923\d{9}|03\d{2}-?\d{7})$/;
+        if (!phoneRegex.test(val)) {
+          return setFieldError(id, 'Enter a valid Pakistani number (e.g., 0300-1234567, 03001234567, or +923001234567).');
+        }
+        return setFieldError(id, '');
+      }
+      if (id === 'patient-email') {
+        if (!val) return setFieldError(id, 'Email address is required.');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRegex.test(val)) return setFieldError(id, 'Enter a valid email address (e.g., name@domain.com).');
+        return setFieldError(id, '');
+      }
+      if (id === 'dept-select') {
+        return val ? setFieldError(id, '') : setFieldError(id, 'Please select a medical department.');
+      }
+      if (id === 'doctor-select') {
+        return val ? setFieldError(id, '') : setFieldError(id, 'Please select a doctor.');
+      }
+      if (id === 'appt-date') {
+        if (!val) return setFieldError(id, 'Appointment date is required.');
+        if (val < today) return setFieldError(id, 'Appointment date cannot be in the past.');
+        return setFieldError(id, '');
+      }
+      return true;
+    }
+
+    ['patient-name', 'patient-phone', 'patient-email', 'doctor-select', 'appt-date'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => validateT1Field(id));
+      el.addEventListener('change', () => validateT1Field(id));
+    });
+
+    document.getElementById('hospital-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = ['patient-name', 'patient-phone', 'patient-email', 'dept-select', 'doctor-select', 'appt-date'];
+      const results = fields.map(f => validateT1Field(f));
+      if (results.includes(false)) {
+        setAlert('t1-alert', 'error', '<strong>Please fix the highlighted fields</strong> before confirming your appointment.');
+        return;
+      }
+
+      const ref = `SC-${Math.floor(1000 + Math.random() * 9000)}`;
+      const booking = {
+        ref,
+        name: document.getElementById('patient-name').value.trim(),
+        phone: document.getElementById('patient-phone').value.trim(),
+        email: document.getElementById('patient-email').value.trim(),
+        dept: deptSelect.value,
+        doctor: doctorSelect.value,
+        date: document.getElementById('appt-date').value,
+        history: historyInput.value.trim() || 'None provided.'
+      };
+
+      appointments.unshift(booking);
+      localStorage.setItem(STORAGE_KEYS.appointments, JSON.stringify(appointments));
+      renderAppointments();
+
+      setAlert('t1-alert', 'success', `<strong>Appointment Confirmed!</strong> Reference ID: <code>${ref}</code> for <strong>${escapeHtml(booking.name)}</strong> with ${escapeHtml(booking.doctor)} on <strong>${booking.date}</strong>.`);
+      e.target.reset();
+      doctorSelect.disabled = true;
+      doctorSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+      document.getElementById('appt-date').value = getLocalDateYYYYMMDD();
+      historyCounter.textContent = '0 / 400';
+      showToast(`Appointment ${ref} booked!`);
+    });
+
+    document.getElementById('btn-clear-t1').addEventListener('click', () => {
+      document.getElementById('hospital-form').reset();
+      ['patient-name', 'patient-phone', 'patient-email', 'dept-select', 'doctor-select', 'appt-date'].forEach(id => setFieldError(id, ''));
+      doctorSelect.disabled = true;
+      doctorSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+      document.getElementById('appt-date').value = getLocalDateYYYYMMDD();
+      historyCounter.textContent = '0 / 400';
+      clearAlert('t1-alert');
+    });
+
+    function renderAppointments() {
+      const list = document.getElementById('appointments-list');
+      document.getElementById('appt-count').textContent = `${appointments.length} Booking${appointments.length === 1 ? '' : 's'}`;
+      if (!appointments.length) {
+        list.innerHTML = '<p style="font-size:0.86rem; color:var(--text-subtle);">No appointments booked yet. Fill the form to create one.</p>';
+        return;
+      }
+      list.innerHTML = appointments.map(a => `
+        <div class="appointment-item" data-ref="${escapeHtml(a.ref)}">
+          <div class="appointment-item-head">
+            <div>
+              <strong>${escapeHtml(a.name)}</strong>
+              <span class="badge badge-indigo mono" style="margin-left:0.3rem;">${escapeHtml(a.ref)}</span>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-cancel-ref="${escapeHtml(a.ref)}">Cancel</button>
+          </div>
+          <div class="appointment-meta">
+            <div><strong>${escapeHtml(a.dept)}</strong> · ${escapeHtml(a.doctor)}</div>
+            <div>Date: <strong>${escapeHtml(a.date)}</strong> · Phone: ${escapeHtml(a.phone)}</div>
+            <div>Email: ${escapeHtml(a.email)}</div>
+            <div>Concerns: ${escapeHtml(a.history)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Event delegation for Cancel Appointment buttons
+    document.getElementById('appointments-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cancel-ref]');
+      if (!btn) return;
+      const ref = btn.dataset.cancelRef;
+      appointments = appointments.filter(a => a.ref !== ref);
+      localStorage.setItem(STORAGE_KEYS.appointments, JSON.stringify(appointments));
+      renderAppointments();
+      showToast(`Cancelled booking ${ref}.`);
+    });
+
+    /* =========================================================================
+       TASK 2: RESPONSIVE ONLINE SHOPPING WEBSITE ("BazaarGrid PK")
+       ========================================================================= */
+    const PRODUCTS = [
+      {
+        id: 'P1', title: 'Wireless Headphones', category: 'Electronics', price: 4850, rating: '4.8',
+        bg: 'linear-gradient(135deg,#e0e7ff,#c7d2fe)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><path d="M40 68v-8a40 40 0 0 1 80 0v8" fill="none" stroke="#312e81" stroke-width="8" stroke-linecap="round"/><rect x="30" y="60" width="22" height="36" rx="8" fill="#4f46e5"/><rect x="108" y="60" width="22" height="36" rx="8" fill="#4f46e5"/><rect x="46" y="64" width="6" height="28" rx="3" fill="#a5b4fc"/><rect x="108" y="64" width="6" height="28" rx="3" fill="#a5b4fc"/></svg>`
+      },
+      {
+        id: 'P2', title: 'Minimalist Backpack', category: 'Accessories', price: 3200, rating: '4.6',
+        bg: 'linear-gradient(135deg,#ccfbf1,#99f6e4)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><path d="M64 30a16 16 0 0 1 32 0" fill="none" stroke="#0f766e" stroke-width="6"/><rect x="46" y="30" width="68" height="72" rx="16" fill="#0d9488"/><rect x="58" y="62" width="44" height="26" rx="6" fill="#5eead4"/><line x1="66" y1="48" x2="94" y2="48" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'P3', title: 'Mechanical Keyboard', category: 'Electronics', price: 6900, rating: '4.9',
+        bg: 'linear-gradient(135deg,#f1f5f9,#cbd5e1)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="34" width="124" height="54" rx="10" fill="#1e293b"/><rect x="28" y="44" width="14" height="10" rx="2" fill="#e2e8f0"/><rect x="46" y="44" width="14" height="10" rx="2" fill="#e2e8f0"/><rect x="64" y="44" width="14" height="10" rx="2" fill="#e2e8f0"/><rect x="82" y="44" width="14" height="10" rx="2" fill="#e2e8f0"/><rect x="100" y="44" width="14" height="10" rx="2" fill="#e2e8f0"/><rect x="118" y="44" width="14" height="10" rx="2" fill="#6366f1"/><rect x="28" y="60" width="22" height="10" rx="2" fill="#0d9488"/><rect x="54" y="60" width="52" height="10" rx="2" fill="#f8fafc"/><rect x="110" y="60" width="22" height="10" rx="2" fill="#0d9488"/></svg>`
+      },
+      {
+        id: 'P4', title: 'Ceramic Coffee Mug', category: 'Home', price: 950, rating: '4.7',
+        bg: 'linear-gradient(135deg,#fef3c7,#fde68a)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><path d="M104 48h10a14 14 0 0 1 0 28h-10" fill="none" stroke="#92400e" stroke-width="7"/><path d="M46 38h58v44a18 18 0 0 1-18 18H64a18 18 0 0 1-18-18V38z" fill="#b45309"/><path d="M64 24c0-6 6-6 6-12M78 24c0-6 6-6 6-12" stroke="#d97706" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'P5', title: 'Running Sneakers', category: 'Apparel', price: 5400, rating: '4.7',
+        bg: 'linear-gradient(135deg,#fee2e2,#fecaca)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><path d="M26 78c18 0 28-32 42-32 10 0 14 16 28 16h24c10 0 16 8 16 16v8H26v-8z" fill="#dc2626"/><rect x="26" y="80" width="110" height="10" rx="4" fill="#fff"/><line x1="68" y1="54" x2="80" y2="62" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'P6', title: 'Smart Watch', category: 'Electronics', price: 7800, rating: '4.8',
+        bg: 'linear-gradient(135deg,#dbeafe,#bfdbfe)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><rect x="64" y="14" width="32" height="22" rx="4" fill="#1e3a8a"/><rect x="64" y="84" width="32" height="22" rx="4" fill="#1e3a8a"/><rect x="50" y="30" width="60" height="60" rx="14" fill="#0f172a"/><rect x="56" y="36" width="48" height="48" rx="10" fill="#2563eb"/><polyline points="80,46 80,60 92,66" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'P7', title: 'Cotton Hoodie', category: 'Apparel', price: 2950, rating: '4.5',
+        bg: 'linear-gradient(135deg,#dcfce7,#bbf7d0)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><path d="M52 34l16-12h24l16 12 22 22-14 14-10-10v40H54V60L44 70 30 56l22-22z" fill="#15803d"/><circle cx="80" cy="36" r="10" fill="#86efac"/></svg>`
+      },
+      {
+        id: 'P8', title: 'Desk LED Lamp', category: 'Home', price: 2450, rating: '4.6',
+        bg: 'linear-gradient(135deg,#f3e8ff,#e9d5ff)',
+        svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><rect x="52" y="92" width="56" height="10" rx="5" fill="#581c87"/><line x1="80" y1="92" x2="58" y2="56" stroke="#6b21a8" stroke-width="6" stroke-linecap="round"/><line x1="58" y1="56" x2="92" y2="36" stroke="#6b21a8" stroke-width="6" stroke-linecap="round"/><polygon points="82,28 112,42 96,52" fill="#9333ea"/></svg>`
+      }
+    ];
+
+    let cart = [];
+    let activeCategory = 'All';
+
+    function initTask2Data() {
+      const saved = localStorage.getItem(STORAGE_KEYS.cart);
+      if (saved) {
+        cart = JSON.parse(saved);
+      } else {
+        cart = [{ id: 'P1', qty: 1 }];
+        localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      }
+      renderProducts();
+      renderCart();
+      updateViewportBadge();
+    }
+
+    function updateViewportBadge() {
+      const badge = document.getElementById('viewport-badge');
+      if (!badge) return;
+      const w = window.innerWidth;
+      if (w >= 1024) {
+        badge.textContent = `Desktop (${w}px): 4 cols`;
+        badge.className = 'badge badge-indigo';
+      } else if (w >= 641) {
+        badge.textContent = `Tablet (${w}px): 2 cols`;
+        badge.className = 'badge badge-teal';
+      } else {
+        badge.textContent = `Mobile (${w}px): 1 col — Cart Below`;
+        badge.className = 'badge badge-amber';
+      }
+    }
+    window.addEventListener('resize', updateViewportBadge);
+
+    function renderProducts() {
+      const query = document.getElementById('shop-search').value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchQuery = !query || p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('product-result-count').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('product-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No matching products found.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(p => `
+        <article class="product-card">
+          <div class="product-thumb" style="background:${p.bg};">${p.svg}</div>
+          <div class="product-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-gray">${escapeHtml(p.category)}</span>
+              <span class="product-rating">★ ${p.rating}</span>
+            </div>
+            <h3 class="product-title">${escapeHtml(p.title)}</h3>
+            <div class="product-price">${formatPKR(p.price)}</div>
+            <button type="button" class="btn-add-cart" data-add-id="${p.id}">Add to Cart</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('shop-search').addEventListener('input', renderProducts);
+
+    document.getElementById('category-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-category]');
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      document.querySelectorAll('#category-pills .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderProducts();
+    });
+
+    document.getElementById('product-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-add-id]');
+      if (!btn) return;
+      const id = btn.dataset.addId;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      renderCart();
+      const prod = PRODUCTS.find(p => p.id === id);
+      showToast(`Added ${prod.title} to cart.`);
+    });
+
+    function renderCart() {
+      const itemsEl = document.getElementById('cart-items');
+      let subtotal = 0;
+      let count = 0;
+
+      if (!cart.length) {
+        itemsEl.innerHTML = '<p style="font-size:0.84rem; color:var(--text-subtle); margin:0;">Your cart is empty.</p>';
+      } else {
+        itemsEl.innerHTML = cart.map(item => {
+          const p = PRODUCTS.find(pr => pr.id === item.id);
+          if (!p) return '';
+          subtotal += p.price * item.qty;
+          count += item.qty;
+          return `
+            <div class="cart-item">
+              <div>
+                <strong>${escapeHtml(p.title)}</strong>
+                <div style="font-size:0.78rem; color:var(--text-subtle);">${formatPKR(p.price)} each</div>
+                <div class="qty-controls">
+                  <button type="button" class="qty-btn" data-cart-action="dec" data-id="${p.id}" aria-label="Decrease quantity">−</button>
+                  <span>${item.qty}</span>
+                  <button type="button" class="qty-btn" data-cart-action="inc" data-id="${p.id}" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700;">${formatPKR(p.price * item.qty)}</div>
+                <button type="button" class="btn-danger-outline" style="font-size:0.72rem; padding:0.15rem 0.45rem; margin-top:0.25rem; border-radius:0.25rem; cursor:pointer;" data-cart-action="remove" data-id="${p.id}">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const FREE_THRESHOLD = 10000;
+      const shipping = subtotal === 0 || subtotal >= FREE_THRESHOLD ? 0 : 250;
+      const total = subtotal + shipping;
+
+      document.getElementById('nav-cart-count').textContent = count;
+      document.getElementById('cart-item-count').textContent = `${count} item${count === 1 ? '' : 's'}`;
+      document.getElementById('cart-subtotal').textContent = formatPKR(subtotal);
+      document.getElementById('cart-shipping').textContent = shipping === 0 && subtotal > 0 ? 'FREE' : formatPKR(shipping);
+      document.getElementById('cart-total').textContent = formatPKR(total);
+
+      const pct = Math.min(100, Math.round((subtotal / FREE_THRESHOLD) * 100));
+      document.getElementById('shipping-bar-fill').style.width = `${pct}%`;
+      document.getElementById('shipping-text').textContent =
+        subtotal >= FREE_THRESHOLD
+          ? '🎉 You unlocked FREE shipping!'
+          : `Add ${formatPKR(FREE_THRESHOLD - subtotal)} more for free shipping.`;
+    }
+
+    document.getElementById('cart-items').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cart-action]');
+      if (!btn) return;
+      const { cartAction, id } = btn.dataset;
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      if (cartAction === 'inc') item.qty += 1;
+      if (cartAction === 'dec') {
+        item.qty -= 1;
+        if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      }
+      if (cartAction === 'remove') cart = cart.filter(c => c.id !== id);
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      renderCart();
+    });
+
+    document.getElementById('btn-checkout').addEventListener('click', () => {
+      const fb = document.getElementById('checkout-feedback');
+      if (!cart.length) {
+        fb.innerHTML = '<div class="alert alert-warning" style="margin:0;">Add at least one item before checking out.</div>';
+        return;
+      }
+      fb.innerHTML = '<div class="alert alert-success" style="margin:0;">Order summary validated! Demo checkout completed (client-side only).</div>';
+      showToast('Checkout validated!');
+    });
+
+    /* Customer Login Form Validation */
+    document.getElementById('shop-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+        ? setFieldError('login-email', '')
+        : setFieldError('login-email', 'Please enter a valid email address.');
+      const okPass = pass.length >= 6
+        ? setFieldError('login-password', '')
+        : setFieldError('login-password', 'Password must be at least 6 characters.');
+
+      if (okEmail && okPass) {
+        setAlert('login-feedback', 'success', `Welcome back, <strong>${escapeHtml(email)}</strong>! (Demo login successful.)`);
+        e.target.reset();
+      } else {
+        setAlert('login-feedback', 'error', 'Please fix the invalid login fields below.');
+      }
+    });
+
+    /* =========================================================================
+       TASK 3: EMPLOYEE ATTENDANCE MANAGEMENT SYSTEM ("StaffPulse HR")
+       ========================================================================= */
+    const EMPLOYEES = [
+      { id: 'EMP-101', name: 'Muhammad Hamza', dept: 'Engineering' },
+      { id: 'EMP-102', name: 'Sana Tariq', dept: 'QA' },
+      { id: 'EMP-103', name: 'Bilal Ahmed', dept: 'Design' },
+      { id: 'EMP-104', name: 'Ayesha Khan', dept: 'Finance' },
+      { id: 'EMP-105', name: 'Usman Ghani', dept: 'HR' },
+      { id: 'EMP-106', name: 'Fatima Noor', dept: 'Support' },
+      { id: 'EMP-107', name: 'Omer Farooq', dept: 'Operations' },
+      { id: 'EMP-108', name: 'Hira Sohail', dept: 'Marketing' }
+    ];
+
+    let attendanceRecords = {}; // keyed by YYYY-MM-DD -> { EMP-101: { checkIn, checkOut, status, lateMinutes, penalty } }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function calculateLateAndPenalty(checkInTime) {
+      const mins = timeToMinutes(checkInTime);
+      if (mins === null) return { status: 'Absent', lateMinutes: 0, penalty: 0 };
+      const OFFICIAL = 9 * 60;      // 09:00 AM = 540 min
+      const GRACE_LIMIT = 9 * 60 + 10; // 09:10 AM = 550 min
+      if (mins <= GRACE_LIMIT) {
+        return { status: 'Present (On Time)', lateMinutes: 0, penalty: 0 };
+      }
+      const lateMinutes = mins - OFFICIAL;
+      const intervals = Math.ceil(lateMinutes / 15);
+      return { status: 'Present (Late)', lateMinutes, penalty: intervals * 100 };
+    }
+
+    function initTask3Data() {
+      const today = getLocalDateYYYYMMDD();
+      document.getElementById('hr-date').value = today;
+
+      const saved = localStorage.getItem(STORAGE_KEYS.attendance);
+      if (saved) {
+        attendanceRecords = JSON.parse(saved);
+      } else {
+        attendanceRecords = {
+          [today]: {
+            'EMP-101': { checkIn: '08:55', checkOut: '17:05', ...calculateLateAndPenalty('08:55') },
+            'EMP-102': { checkIn: '09:10', checkOut: '', ...calculateLateAndPenalty('09:10') },
+            'EMP-103': { checkIn: '09:22', checkOut: '', ...calculateLateAndPenalty('09:22') },
+            'EMP-105': { checkIn: '', checkOut: '', status: 'Absent', lateMinutes: 0, penalty: 0 },
+            'EMP-106': { checkIn: '09:42', checkOut: '17:30', ...calculateLateAndPenalty('09:42') }
+          }
+        };
+        localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(attendanceRecords));
+      }
+      renderAttendanceTable();
+      updatePenaltyPreview();
+    }
+
+    function saveAttendance() {
+      localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(attendanceRecords));
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Present (On Time)') return '<span class="badge badge-green">Present (On Time)</span>';
+      if (status === 'Present (Late)') return '<span class="badge badge-amber">Present (Late)</span>';
+      if (status === 'Absent') return '<span class="badge badge-red">Absent</span>';
+      return '<span class="badge badge-gray">Unmarked</span>';
+    }
+
+    function buildRowHtml(emp, date, rec) {
+      const status = rec ? rec.status : 'Unmarked';
+      const checkIn = rec && rec.checkIn ? rec.checkIn : '--';
+      const checkOut = rec && rec.checkOut ? rec.checkOut : '--';
+      const late = rec ? rec.lateMinutes : 0;
+      const penalty = rec ? rec.penalty : 0;
+      return `
+        <td><strong class="mono">${emp.id}</strong></td>
+        <td>${escapeHtml(emp.name)}</td>
+        <td>${escapeHtml(emp.dept)}</td>
+        <td class="mono">${date}</td>
+        <td class="mono">${checkIn}</td>
+        <td class="mono">${checkOut}</td>
+        <td>${getStatusBadge(status)}</td>
+        <td class="mono">${late}</td>
+        <td class="mono"><strong>${formatPKR(penalty)}</strong></td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-teal btn-sm" data-action="checkin" data-emp="${emp.id}">Check-In</button>
+            <button type="button" class="btn btn-primary btn-sm" data-action="checkout" data-emp="${emp.id}">Check-Out</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-action="absent" data-emp="${emp.id}">Absent</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="reset" data-emp="${emp.id}">Reset Row</button>
+          </div>
+        </td>
+      `;
+    }
+
+    function renderAttendanceTable() {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      const dayMap = attendanceRecords[date] || {};
+      const tbody = document.getElementById('attendance-tbody');
+      tbody.innerHTML = EMPLOYEES.map(emp => `<tr data-emp-id="${emp.id}">${buildRowHtml(emp, date, dayMap[emp.id])}</tr>`).join('');
+      updateKPIs();
+    }
+
+    function updateSingleRow(empId, flash = true) {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      const emp = EMPLOYEES.find(e => e.id === empId);
+      const rec = (attendanceRecords[date] || {})[empId];
+      const tr = document.querySelector(`#attendance-tbody tr[data-emp-id="${empId}"]`);
+      if (tr && emp) {
+        tr.innerHTML = buildRowHtml(emp, date, rec);
+        if (flash) {
+          tr.classList.remove('row-highlight');
+          void tr.offsetWidth; // trigger reflow for animation replay
+          tr.classList.add('row-highlight');
+        }
+      }
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      const dayMap = attendanceRecords[date] || {};
+      let onTime = 0, late = 0, absent = 0, totalPenalty = 0;
+
+      EMPLOYEES.forEach(emp => {
+        const rec = dayMap[emp.id];
+        if (!rec) return;
+        if (rec.status === 'Present (On Time)') onTime++;
+        if (rec.status === 'Present (Late)') late++;
+        if (rec.status === 'Absent') absent++;
+        totalPenalty += rec.penalty || 0;
+      });
+
+      document.getElementById('kpi-total').textContent = EMPLOYEES.length;
+      document.getElementById('kpi-ontime').textContent = onTime;
+      document.getElementById('kpi-late').textContent = late;
+      document.getElementById('kpi-absent').textContent = absent;
+      document.getElementById('kpi-penalty').textContent = formatPKR(totalPenalty);
+    }
+
+    function updatePenaltyPreview() {
+      const ci = document.getElementById('hr-checkin').value;
+      const preview = document.getElementById('live-penalty-preview');
+      if (!ci) { preview.textContent = ''; return; }
+      const res = calculateLateAndPenalty(ci);
+      if (res.lateMinutes === 0) {
+        preview.textContent = `${ci} → Within grace period (0 min late · PKR 0)`;
+      } else {
+        const intervals = Math.ceil(res.lateMinutes / 15);
+        preview.textContent = `${ci} → ${res.lateMinutes} min late → ${intervals} started 15-min interval(s) × PKR 100 = ${formatPKR(res.penalty)}`;
+      }
+    }
+    document.getElementById('hr-checkin').addEventListener('input', updatePenaltyPreview);
+    document.getElementById('hr-date').addEventListener('change', () => {
+      clearAlert('hr-alert');
+      renderAttendanceTable();
+    });
+
+    function validateExactEmpId(raw) {
+      const id = raw.trim().toUpperCase();
+      if (!id) {
+        setAlert('hr-alert', 'error', 'Employee ID is required (e.g., <code>EMP-104</code>).');
+        return null;
+      }
+      if (!/^EMP-\d{3}$/.test(id)) {
+        setAlert('hr-alert', 'error', `Invalid format <code>${escapeHtml(id)}</code>. Use exact format <code>EMP-101</code>.`);
+        return null;
+      }
+      const emp = EMPLOYEES.find(e => e.id === id);
+      if (!emp) {
+        setAlert('hr-alert', 'error', `Employee ID <code>${escapeHtml(id)}</code> was not found in the roster.`);
+        return null;
+      }
+      return emp;
+    }
+
+    function handleMarkPresent(empId) {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      const ci = document.getElementById('hr-checkin').value;
+      if (!ci) {
+        setAlert('hr-alert', 'error', 'Please select a Check-In time before marking Present.');
+        return;
+      }
+      attendanceRecords[date] = attendanceRecords[date] || {};
+      if (attendanceRecords[date][empId]) {
+        setAlert('hr-alert', 'warning', `<strong>Duplicate Entry Blocked:</strong> <code>${empId}</code> already has an attendance record (<strong>${attendanceRecords[date][empId].status}</strong>) on ${date}. Use <em>Reset Row</em> first to re-mark.`);
+        updateSingleRow(empId, true);
+        return;
+      }
+      const calc = calculateLateAndPenalty(ci);
+      attendanceRecords[date][empId] = { checkIn: ci, checkOut: '', ...calc };
+      saveAttendance();
+      updateSingleRow(empId, true);
+      setAlert('hr-alert', 'success', `Marked <strong>${empId}</strong> as <strong>${calc.status}</strong> at ${ci} (Late: ${calc.lateMinutes} min · Penalty: ${formatPKR(calc.penalty)}).`);
+    }
+
+    function handleMarkAbsent(empId) {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      attendanceRecords[date] = attendanceRecords[date] || {};
+      if (attendanceRecords[date][empId]) {
+        setAlert('hr-alert', 'warning', `<strong>Duplicate Entry Blocked:</strong> <code>${empId}</code> already has a record on ${date}.`);
+        updateSingleRow(empId, true);
+        return;
+      }
+      attendanceRecords[date][empId] = { checkIn: '', checkOut: '', status: 'Absent', lateMinutes: 0, penalty: 0 };
+      saveAttendance();
+      updateSingleRow(empId, true);
+      setAlert('hr-alert', 'info', `Marked <strong>${empId}</strong> as <strong>Absent</strong> on ${date} (Penalty: PKR 0).`);
+    }
+
+    function handleRecordCheckOut(empId) {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      const co = document.getElementById('hr-checkout').value;
+      const rec = (attendanceRecords[date] || {})[empId];
+
+      if (!rec || !rec.checkIn) {
+        setAlert('hr-alert', 'error', `Cannot record Check-Out for <strong>${empId}</strong>: no Check-In record exists on ${date}.`);
+        return;
+      }
+      if (!co) {
+        setAlert('hr-alert', 'error', 'Please enter a valid Check-Out time.');
+        return;
+      }
+      if (timeToMinutes(co) < timeToMinutes(rec.checkIn)) {
+        setAlert('hr-alert', 'error', `<strong>Validation Error:</strong> Check-Out time (${co}) cannot be earlier than Check-In time (${rec.checkIn}).`);
+        return;
+      }
+      rec.checkOut = co;
+      saveAttendance();
+      updateSingleRow(empId, true);
+      setAlert('hr-alert', 'success', `Check-Out recorded for <strong>${empId}</strong> at <strong>${co}</strong>.`);
+    }
+
+    function handleResetRow(empId) {
+      const date = document.getElementById('hr-date').value || getLocalDateYYYYMMDD();
+      if (attendanceRecords[date]) delete attendanceRecords[date][empId];
+      saveAttendance();
+      updateSingleRow(empId, true);
+      setAlert('hr-alert', 'info', `Reset attendance row for <strong>${empId}</strong> on ${date}.`);
+    }
+
+    /* Control Panel Buttons */
+    document.getElementById('btn-find-emp').addEventListener('click', () => {
+      const emp = validateExactEmpId(document.getElementById('hr-emp-id').value);
+      if (!emp) return;
+      const date = document.getElementById('hr-date').value;
+      const rec = (attendanceRecords[date] || {})[emp.id];
+      updateSingleRow(emp.id, true);
+      setAlert('hr-alert', 'info', `Found <strong>${emp.id} — ${escapeHtml(emp.name)}</strong> (${escapeHtml(emp.dept)}). Current status on ${date}: <strong>${rec ? rec.status : 'Unmarked'}</strong>.`);
+    });
+
+    document.getElementById('btn-mark-present').addEventListener('click', () => {
+      const emp = validateExactEmpId(document.getElementById('hr-emp-id').value);
+      if (emp) handleMarkPresent(emp.id);
+    });
+
+    document.getElementById('btn-mark-absent').addEventListener('click', () => {
+      const emp = validateExactEmpId(document.getElementById('hr-emp-id').value);
+      if (emp) handleMarkAbsent(emp.id);
+    });
+
+    document.getElementById('btn-record-checkout').addEventListener('click', () => {
+      const emp = validateExactEmpId(document.getElementById('hr-emp-id').value);
+      if (emp) handleRecordCheckOut(emp.id);
+    });
+
+    document.getElementById('btn-clear-hr').addEventListener('click', () => {
+      document.getElementById('hr-emp-id').value = '';
+      clearAlert('hr-alert');
+    });
+
+    /* EVENT DELEGATION ON <tbody> FOR ALL DYNAMIC ROW BUTTONS */
+    document.getElementById('attendance-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, emp } = btn.dataset;
+      document.getElementById('hr-emp-id').value = emp;
+      if (action === 'checkin') handleMarkPresent(emp);
+      if (action === 'checkout') handleRecordCheckOut(emp);
+      if (action === 'absent') handleMarkAbsent(emp);
+      if (action === 'reset') handleResetRow(emp);
+    });
+
+    /* Boot Application */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTask1Data();
+      initTask2Data();
+      initTask3Data();
+    });
+  </script>
+</body>
+</html>
